@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lab Step 3 – Tạo VPC Gateway Endpoint | AWS Internship</title>
+  <meta name="description" content="Bước 3: Tạo VPC Gateway Endpoint cho S3 và cấu hình Endpoint Policy.">
+  <link rel="stylesheet" href="../../css/main.css">
+  <link rel="stylesheet" href="../../css/sidebar.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+</head>
+<body data-root="../../" data-page="workshop-step3">
+<div id="reading-progress"></div>
+<div class="page-wrapper">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <a href="../../index.html" class="sidebar-logo">
+        <img src="../../images/logo.png" alt="Logo" onerror="this.style.display='none'">
+        <div class="sidebar-logo-text">
+          <div class="sidebar-logo-title" data-i18n="site.title">Báo Cáo Thực Tập</div>
+          <div class="sidebar-logo-subtitle" data-i18n="site.subtitle">Đặng Quang Phong · AWS Intern</div>
+        </div>
+      </a>
+      <div class="sidebar-search">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="sidebar-search" placeholder="Tìm kiếm...">
+        <div class="search-results" id="search-results"></div>
+      </div>
+    </div>
+    <nav class="sidebar-nav"><div id="sidebar-nav"></div></nav>
+    <div class="sidebar-footer">
+      <a href="https://cloudjourney.awsstudygroup.com" target="_blank">🌐 AWS Study Group Blog</a>
+    </div>
+  </aside>
+  <div class="sidebar-overlay" id="sidebar-overlay"></div>
+  <div class="main-area" id="main-area">
+    <header class="topbar">
+      <button class="hamburger-btn" id="hamburger-btn">☰</button>
+      <nav class="breadcrumb" id="breadcrumb"></nav>
+      <div class="topbar-right"><div class="lang-toggle">
+        <button class="lang-btn active" data-lang="vi">VI</button>
+        <button class="lang-btn" data-lang="en">EN</button>
+      </div></div>
+    </header>
+    <div class="content-toc-wrapper">
+      <main class="content-area">
+        <div class="page-badge">3️⃣ Lab Step 3</div>
+        <h1>Bước 3 – Tạo VPC Gateway Endpoint</h1>
+
+        <p>Đây là bước quan trọng nhất: tạo <strong>VPC Gateway Endpoint</strong> để EC2 trong private subnet có thể truy cập S3 mà không đi qua internet.</p>
+
+        <div class="notice info">
+          <p>ℹ️ <strong>Gateway Endpoint vs Interface Endpoint:</strong> Gateway Endpoint là miễn phí, chỉ hỗ trợ S3 và DynamoDB. Interface Endpoint (PrivateLink) hỗ trợ hơn 100 AWS services nhưng có tính phí.</p>
+        </div>
+
+        <h2 id="tao-endpoint">Tạo Gateway Endpoint</h2>
+        <pre><code class="language-bash"># Lấy Route Table ID của private subnet
+PRIVATE_RT_ID=$(aws ec2 describe-route-tables \
+  --filters "Name=tag:Name,Values=private-rt" \
+  --query 'RouteTables[0].RouteTableId' --output text)
+
+# Tạo VPC Gateway Endpoint cho S3
+ENDPOINT_ID=$(aws ec2 create-vpc-endpoint \
+  --vpc-id $VPC_ID \
+  --service-name com.amazonaws.ap-southeast-1.s3 \
+  --vpc-endpoint-type Gateway \
+  --route-table-ids $PRIVATE_RT_ID \
+  --tag-specifications 'ResourceType=vpc-endpoint,Tags=[{Key=Name,Value=workshop-s3-endpoint}]' \
+  --query 'VpcEndpoint.VpcEndpointId' --output text)
+
+echo "Endpoint ID: $ENDPOINT_ID"</code></pre>
+
+        <h2 id="xac-nhan-route">Xác Nhận Route Tự Động Thêm</h2>
+        <pre><code class="language-bash"># Kiểm tra route table - sẽ thấy route mới đến S3 qua endpoint
+aws ec2 describe-route-tables \
+  --route-table-ids $PRIVATE_RT_ID \
+  --query 'RouteTables[0].Routes'
+
+# Output mong đợi:
+# - DestinationPrefixListId: pl-XXXXXX (S3 prefix list)
+# - GatewayId: vpce-XXXXXXXXXX
+# - State: active</code></pre>
+
+        <h2 id="endpoint-policy">Cấu Hình Endpoint Policy</h2>
+        <p>Endpoint Policy giới hạn bucket nào có thể truy cập qua endpoint.</p>
+
+        <pre><code class="language-json">// endpoint-policy.json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "AllowSpecificBucket",
+      "Effect": "Allow",
+      "Principal": "*",
+      "Action": [
+        "s3:GetObject",
+        "s3:PutObject",
+        "s3:ListBucket"
+      ],
+      "Resource": [
+        "arn:aws:s3:::YOUR_BUCKET_NAME",
+        "arn:aws:s3:::YOUR_BUCKET_NAME/*"
+      ]
+    },
+    {
+      "Sid": "AllowAWSServices",
+      "Effect": "Allow",
+      "Principal": "*",
+      "Action": "*",
+      "Resource": "arn:aws:s3:::aws-*"
+    }
+  ]
+}</code></pre>
+
+        <pre><code class="language-bash"># Apply endpoint policy
+aws ec2 modify-vpc-endpoint \
+  --vpc-endpoint-id $ENDPOINT_ID \
+  --policy-document file://endpoint-policy.json</code></pre>
+
+        <h2 id="bucket-policy">Bucket Policy – Chỉ Cho Phép Từ VPC</h2>
+        <pre><code class="language-json">// bucket-policy.json
+{
+  "Version": "2012-10-17",
+  "Statement": [{
+    "Sid": "DenyNonVPCAccess",
+    "Effect": "Deny",
+    "Principal": "*",
+    "Action": "s3:*",
+    "Resource": [
+      "arn:aws:s3:::YOUR_BUCKET_NAME",
+      "arn:aws:s3:::YOUR_BUCKET_NAME/*"
+    ],
+    "Condition": {
+      "StringNotEquals": {
+        "aws:sourceVpc": "YOUR_VPC_ID"
+      }
+    }
+  }]
+}</code></pre>
+
+        <pre><code class="language-bash"># Apply bucket policy
+aws s3api put-bucket-policy \
+  --bucket $BUCKET_NAME \
+  --policy file://bucket-policy.json</code></pre>
+
+        <div class="notice success">
+          <p>✅ <strong>Hoàn thành bước 3!</strong> VPC Gateway Endpoint đã được tạo và route tự động thêm vào Route Table. Endpoint Policy và Bucket Policy đã cấu hình. Tiếp tục với <a href="lab-step4.html">Bước 4 – Kiểm Tra</a>.</p>
+        </div>
+
+      </main>
+      <aside class="right-toc">
+        <div class="toc-sticky">
+          <div class="toc-title">Mục lục trang</div>
+          <ul class="toc-list" id="toc-list"></ul>
+        </div>
+      </aside>
+    </div>
+    <div class="bottom-nav" id="bottom-nav"></div>
+  </div>
+</div>
+<div id="lightbox-overlay"><button id="lightbox-close">✕</button><img src="" alt=""></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="../../js/nav-data.js"></script>
+<script src="../../js/i18n.js"></script>
+<script src="../../js/main.js"></script>
+<script src="../../js/toc.js"></script>
+<script src="../../js/search.js"></script>
+</body>
+</html>

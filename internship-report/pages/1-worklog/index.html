@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Worklog – Đặng Quang Phong | AWS Internship</title>
+  <meta name="description" content="Nhật ký công việc 8 tuần thực tập tại Amazon Web Services Vietnam của Đặng Quang Phong.">
+  <link rel="stylesheet" href="../../css/main.css">
+  <link rel="stylesheet" href="../../css/sidebar.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+</head>
+<body data-root="../../" data-page="worklog">
+<div id="reading-progress"></div>
+<div class="page-wrapper">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <a href="../../index.html" class="sidebar-logo">
+        <img src="../../images/logo.png" alt="Logo" onerror="this.style.display='none'">
+        <div class="sidebar-logo-text">
+          <div class="sidebar-logo-title" data-i18n="site.title">Báo Cáo Thực Tập</div>
+          <div class="sidebar-logo-subtitle" data-i18n="site.subtitle">Đặng Quang Phong · AWS Intern</div>
+        </div>
+      </a>
+      <div class="sidebar-search">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="sidebar-search" data-i18n-placeholder="search.placeholder" placeholder="Tìm kiếm...">
+        <div class="search-results" id="search-results"></div>
+      </div>
+    </div>
+    <nav class="sidebar-nav"><div id="sidebar-nav"></div></nav>
+    <div class="sidebar-footer">
+      <a href="https://cloudjourney.awsstudygroup.com" target="_blank">🌐 <span data-i18n="footer.blog">AWS Study Group Blog</span></a>
+      <a href="https://www.facebook.com/groups/AWSStudyGroup" target="_blank">👥 <span data-i18n="footer.group">Facebook Group</span></a>
+    </div>
+  </aside>
+  <div class="sidebar-overlay" id="sidebar-overlay"></div>
+  <div class="main-area" id="main-area">
+    <header class="topbar">
+      <button class="hamburger-btn" id="hamburger-btn">☰</button>
+      <nav class="breadcrumb" id="breadcrumb"></nav>
+      <div class="topbar-right">
+        <div class="lang-toggle">
+          <button class="lang-btn active" data-lang="vi">VI</button>
+          <button class="lang-btn" data-lang="en">EN</button>
+        </div>
+      </div>
+    </header>
+    <div class="content-toc-wrapper">
+      <main class="content-area">
+
+        <div class="page-badge">📅 Chương 1</div>
+        <h1>Worklog – Nhật Ký Công Việc</h1>
+
+        <p>Trang này tổng hợp toàn bộ nhật ký công việc trong <strong>8 tuần thực tập</strong> (từ ngày 12/08/2025 đến 07/10/2025) tại Công ty TNHH Amazon Web Services Viet Nam. Mỗi tuần được ghi chép chi tiết về nhiệm vụ, kiến thức tiếp thu và kết quả đạt được.</p>
+
+        <div class="notice info">
+          <p>ℹ️ <strong>Tổng quan:</strong> 8 tuần × 5 ngày làm việc = 40 ngày thực tập. Các tuần được sắp xếp theo trình tự thời gian từ onboarding đến completion.</p>
+        </div>
+
+        <h2 id="tong-quan">Tổng Quan 8 Tuần</h2>
+
+        <div class="timeline">
+          <div class="timeline-item">
+            <div class="timeline-dot"></div>
+            <div class="timeline-date">Tuần 1 – 12/08/2025</div>
+            <div class="timeline-title">Onboarding & Làm Quen Môi Trường</div>
+            <div class="timeline-desc">Tiếp nhận thông tin, setup tài khoản AWS, làm quen với team và quy trình làm việc.</div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-dot"></div>
+            <div class="timeline-date">Tuần 2 – 18/08/2025</div>
+            <div class="timeline-title">IAM & S3 Fundamentals</div>
+            <div class="timeline-desc">Học về Identity Access Management, S3 bucket policies và security best practices.</div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-dot"></div>
+            <div class="timeline-date">Tuần 3 – 25/08/2025</div>
+            <div class="timeline-title">VPC & Networking</div>
+            <div class="timeline-desc">Thiết kế VPC, subnet, routing tables, security groups và Network ACLs.</div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-dot"></div>
+            <div class="timeline-date">Tuần 4 – 01/09/2025</div>
+            <div class="timeline-title">RDS & Database Services</div>
+            <div class="timeline-desc">Triển khai RDS MySQL/PostgreSQL, Multi-AZ, Read Replicas và backup strategies.</div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-dot"></div>
+            <div class="timeline-date">Tuần 5 – 08/09/2025</div>
+            <div class="timeline-title">Lambda & Serverless</div>
+            <div class="timeline-desc">Xây dựng serverless functions, API Gateway, event-driven architecture.</div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-dot"></div>
+            <div class="timeline-date">Tuần 6 – 15/09/2025</div>
+            <div class="timeline-title">CloudFormation & IaC</div>
+            <div class="timeline-desc">Infrastructure as Code với CloudFormation templates, stacks và nested stacks.</div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-dot"></div>
+            <div class="timeline-date">Tuần 7 – 22/09/2025</div>
+            <div class="timeline-title">Workshop Preparation – VPC Endpoints</div>
+            <div class="timeline-desc">Nghiên cứu và chuẩn bị nội dung workshop về VPC Endpoints và PrivateLink.</div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-dot"></div>
+            <div class="timeline-date">Tuần 8 – 29/09/2025</div>
+            <div class="timeline-title">Workshop Execution</div>
+            <div class="timeline-desc">Thực hiện và trình bày workshop "Secure Hybrid Access to S3 using VPC Endpoints".</div>
+          </div>
+
+        </div>
+
+        <h2 id="chi-tiet-tung-tuan">Chi Tiết Từng Tuần</h2>
+        <p>Click vào từng tuần để xem nhật ký chi tiết:</p>
+
+        <div class="chapter-grid">
+          <a href="week1.html" class="chapter-card"><div class="chapter-card-icon">1️⃣</div><div class="chapter-card-num">Tuần 1</div><div class="chapter-card-title">Onboarding</div><div class="chapter-card-desc">Làm quen môi trường AWS, setup tài khoản</div></a>
+          <a href="week2.html" class="chapter-card"><div class="chapter-card-icon">2️⃣</div><div class="chapter-card-num">Tuần 2</div><div class="chapter-card-title">IAM & S3</div><div class="chapter-card-desc">Identity management và object storage</div></a>
+          <a href="week3.html" class="chapter-card"><div class="chapter-card-icon">3️⃣</div><div class="chapter-card-num">Tuần 3</div><div class="chapter-card-title">VPC & Networking</div><div class="chapter-card-desc">Mạng riêng ảo và thiết kế hệ thống</div></a>
+          <a href="week4.html" class="chapter-card"><div class="chapter-card-icon">4️⃣</div><div class="chapter-card-num">Tuần 4</div><div class="chapter-card-title">RDS & Database</div><div class="chapter-card-desc">Dịch vụ cơ sở dữ liệu quan hệ</div></a>
+          <a href="week5.html" class="chapter-card"><div class="chapter-card-icon">5️⃣</div><div class="chapter-card-num">Tuần 5</div><div class="chapter-card-title">Lambda & Serverless</div><div class="chapter-card-desc">Kiến trúc serverless và event-driven</div></a>
+          <a href="week6.html" class="chapter-card"><div class="chapter-card-icon">6️⃣</div><div class="chapter-card-num">Tuần 6</div><div class="chapter-card-title">CloudFormation</div><div class="chapter-card-desc">Infrastructure as Code với AWS</div></a>
+          <a href="week7.html" class="chapter-card"><div class="chapter-card-icon">7️⃣</div><div class="chapter-card-num">Tuần 7</div><div class="chapter-card-title">Workshop Prep</div><div class="chapter-card-desc">Chuẩn bị nội dung workshop kỹ thuật</div></a>
+          <a href="week8.html" class="chapter-card"><div class="chapter-card-icon">8️⃣</div><div class="chapter-card-num">Tuần 8</div><div class="chapter-card-title">Workshop Day</div><div class="chapter-card-desc">Thực hiện workshop VPC Endpoints</div></a>
+        </div>
+
+      </main>
+      <aside class="right-toc">
+        <div class="toc-sticky">
+          <div class="toc-title">Mục lục trang</div>
+          <ul class="toc-list" id="toc-list"></ul>
+        </div>
+      </aside>
+    </div>
+    <div class="bottom-nav" id="bottom-nav"></div>
+  </div>
+</div>
+<div id="lightbox-overlay"><button id="lightbox-close">✕</button><img src="" alt=""></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="../../js/nav-data.js"></script>
+<script src="../../js/i18n.js"></script>
+<script src="../../js/main.js"></script>
+<script src="../../js/toc.js"></script>
+<script src="../../js/search.js"></script>
+</body>
+</html>

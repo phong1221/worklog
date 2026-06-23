@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="vi"><head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Blog 3: AWS Lambda | AWS Internship</title>
+  <link rel="stylesheet" href="../../css/main.css">
+  <link rel="stylesheet" href="../../css/sidebar.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+</head>
+<body data-root="../../" data-page="blog3">
+<div id="reading-progress"></div>
+<div class="page-wrapper">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <a href="../../index.html" class="sidebar-logo">
+        <img src="../../images/logo.png" alt="Logo" onerror="this.style.display='none'">
+        <div class="sidebar-logo-text">
+          <div class="sidebar-logo-title" data-i18n="site.title">Bao Cao Thuc Tap</div>
+          <div class="sidebar-logo-subtitle" data-i18n="site.subtitle">Dang Quang Phong</div>
+        </div>
+      </a>
+      <div class="sidebar-search">
+        <span class="search-icon">&#128269;</span>
+        <input type="text" id="sidebar-search" placeholder="Tim kiem...">
+        <div class="search-results" id="search-results"></div>
+      </div>
+    </div>
+    <nav class="sidebar-nav"><div id="sidebar-nav"></div></nav>
+    <div class="sidebar-footer"><a href="https://cloudjourney.awsstudygroup.com" target="_blank">&#127760; AWS Study Group Blog</a></div>
+  </aside>
+  <div class="sidebar-overlay" id="sidebar-overlay"></div>
+  <div class="main-area" id="main-area">
+    <header class="topbar">
+      <button class="hamburger-btn" id="hamburger-btn">&#9776;</button>
+      <nav class="breadcrumb" id="breadcrumb"></nav>
+      <div class="topbar-right"><div class="lang-toggle">
+        <button class="lang-btn active" data-lang="vi">VI</button>
+        <button class="lang-btn" data-lang="en">EN</button>
+      </div></div>
+    </header>
+    <div class="content-toc-wrapper">
+      <main class="content-area"><div class="page-badge">&#9997;&#65039; Blog 3</div>
+<h1>Getting Started with AWS Lambda &#8211; Serverless cho Nguoi Moi</h1>
+<p style="color:#888;font-size:.9rem">&#128197; 22/10/2025 &bull; Dang Quang Phong</p>
+<h2 id="serverless">Serverless La Gi?</h2>
+<p>Serverless khong co nghia la khong co server. No co nghia la ban <strong>khong can quan ly server</strong>. AWS Lambda cho phep chay code ma khong can provision hay scale infrastructure.</p>
+<h2 id="hello-lambda">Lambda Function Dau Tien</h2>
+<pre><code class="language-python">import json
+
+def lambda_handler(event, context):
+    name = event.get('name', 'World')
+    return {
+        'statusCode': 200,
+        'body': json.dumps({'message': f'Hello, {name}!'})
+    }</code></pre>
+<h2 id="uu-diem">Uu Diem</h2>
+<ul>
+  <li>&#128200; Auto-scaling theo demand</li>
+  <li>&#128181; Pay-per-use: Chi tra tien khi code chay</li>
+  <li>&#128295; Khong can quan ly server</li>
+  <li>&#9193; Deploy nhanh trong vai giay</li>
+</ul>
+<h2 id="use-cases">Use Cases Pho Bien</h2>
+<ul>
+  <li>REST API backend voi API Gateway</li>
+  <li>S3 event processing (resize anh, xu ly file)</li>
+  <li>Scheduled tasks thay cho cron jobs</li>
+  <li>Real-time data processing voi Kinesis</li>
+</ul></main>
+      <aside class="right-toc"><div class="toc-sticky">
+        <div class="toc-title">Muc luc trang</div>
+        <ul class="toc-list" id="toc-list"></ul>
+      </div></aside>
+    </div>
+    <div class="bottom-nav" id="bottom-nav"></div>
+  </div>
+</div>
+<div id="lightbox-overlay"><button id="lightbox-close">&#10005;</button><img src="" alt=""></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="../../js/nav-data.js"></script>
+<script src="../../js/i18n.js"></script>
+<script src="../../js/main.js"></script>
+<script src="../../js/toc.js"></script>
+<script src="../../js/search.js"></script>
+</body></html>

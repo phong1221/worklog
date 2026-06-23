@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lab Step 1 – Tạo VPC & Subnet | AWS Internship</title>
+  <meta name="description" content="Bước 1: Tạo VPC và Subnet cho workshop VPC Endpoints.">
+  <link rel="stylesheet" href="../../css/main.css">
+  <link rel="stylesheet" href="../../css/sidebar.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+</head>
+<body data-root="../../" data-page="workshop-step1">
+<div id="reading-progress"></div>
+<div class="page-wrapper">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <a href="../../index.html" class="sidebar-logo">
+        <img src="../../images/logo.png" alt="Logo" onerror="this.style.display='none'">
+        <div class="sidebar-logo-text">
+          <div class="sidebar-logo-title" data-i18n="site.title">Báo Cáo Thực Tập</div>
+          <div class="sidebar-logo-subtitle" data-i18n="site.subtitle">Đặng Quang Phong · AWS Intern</div>
+        </div>
+      </a>
+      <div class="sidebar-search">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="sidebar-search" placeholder="Tìm kiếm...">
+        <div class="search-results" id="search-results"></div>
+      </div>
+    </div>
+    <nav class="sidebar-nav"><div id="sidebar-nav"></div></nav>
+    <div class="sidebar-footer">
+      <a href="https://cloudjourney.awsstudygroup.com" target="_blank">🌐 AWS Study Group Blog</a>
+    </div>
+  </aside>
+  <div class="sidebar-overlay" id="sidebar-overlay"></div>
+  <div class="main-area" id="main-area">
+    <header class="topbar">
+      <button class="hamburger-btn" id="hamburger-btn">☰</button>
+      <nav class="breadcrumb" id="breadcrumb"></nav>
+      <div class="topbar-right"><div class="lang-toggle">
+        <button class="lang-btn active" data-lang="vi">VI</button>
+        <button class="lang-btn" data-lang="en">EN</button>
+      </div></div>
+    </header>
+    <div class="content-toc-wrapper">
+      <main class="content-area">
+        <div class="page-badge">1️⃣ Lab Step 1</div>
+        <h1>Bước 1 – Tạo VPC & Subnet</h1>
+
+        <p>Trong bước này, chúng ta sẽ tạo hạ tầng mạng cơ bản: <strong>VPC, Public Subnet, Private Subnet</strong> và cấu hình <strong>Route Tables</strong>.</p>
+
+        <h2 id="tao-vpc">Tạo VPC</h2>
+        <p>Truy cập <strong>AWS Console → VPC → Create VPC</strong></p>
+
+        <pre><code class="language-bash"># Tạo VPC bằng AWS CLI
+aws ec2 create-vpc \
+  --cidr-block 10.0.0.0/16 \
+  --tag-specifications 'ResourceType=vpc,Tags=[{Key=Name,Value=workshop-vpc}]' \
+  --region ap-southeast-1
+
+# Lưu VPC ID để dùng ở các bước sau
+VPC_ID=$(aws ec2 describe-vpcs \
+  --filters "Name=tag:Name,Values=workshop-vpc" \
+  --query 'Vpcs[0].VpcId' \
+  --output text)
+echo "VPC ID: $VPC_ID"</code></pre>
+
+        <h2 id="tao-subnet">Tạo Subnets</h2>
+        <pre><code class="language-bash"># Tạo Public Subnet
+aws ec2 create-subnet \
+  --vpc-id $VPC_ID \
+  --cidr-block 10.0.1.0/24 \
+  --availability-zone ap-southeast-1a \
+  --tag-specifications 'ResourceType=subnet,Tags=[{Key=Name,Value=public-subnet}]'
+
+# Tạo Private Subnet (EC2 sẽ chạy ở đây)
+aws ec2 create-subnet \
+  --vpc-id $VPC_ID \
+  --cidr-block 10.0.2.0/24 \
+  --availability-zone ap-southeast-1a \
+  --tag-specifications 'ResourceType=subnet,Tags=[{Key=Name,Value=private-subnet}]'</code></pre>
+
+        <h2 id="internet-gateway">Internet Gateway</h2>
+        <pre><code class="language-bash"># Tạo và attach Internet Gateway cho public subnet
+IGW_ID=$(aws ec2 create-internet-gateway \
+  --tag-specifications 'ResourceType=internet-gateway,Tags=[{Key=Name,Value=workshop-igw}]' \
+  --query 'InternetGateway.InternetGatewayId' \
+  --output text)
+
+aws ec2 attach-internet-gateway \
+  --vpc-id $VPC_ID \
+  --internet-gateway-id $IGW_ID</code></pre>
+
+        <h2 id="route-table">Route Tables</h2>
+        <pre><code class="language-bash"># Lấy private subnet ID
+PRIVATE_SUBNET_ID=$(aws ec2 describe-subnets \
+  --filters "Name=tag:Name,Values=private-subnet" \
+  --query 'Subnets[0].SubnetId' --output text)
+
+# Tạo Route Table cho private subnet
+PRIVATE_RT_ID=$(aws ec2 create-route-table \
+  --vpc-id $VPC_ID \
+  --tag-specifications 'ResourceType=route-table,Tags=[{Key=Name,Value=private-rt}]' \
+  --query 'RouteTable.RouteTableId' --output text)
+
+# Associate với private subnet
+aws ec2 associate-route-table \
+  --subnet-id $PRIVATE_SUBNET_ID \
+  --route-table-id $PRIVATE_RT_ID</code></pre>
+
+        <div class="notice success">
+          <p>✅ <strong>Hoàn thành bước 1!</strong> Bạn đã tạo xong VPC với CIDR 10.0.0.0/16, public subnet (10.0.1.0/24) và private subnet (10.0.2.0/24). Tiếp tục với <a href="lab-step2.html">Bước 2</a>.</p>
+        </div>
+
+      </main>
+      <aside class="right-toc">
+        <div class="toc-sticky">
+          <div class="toc-title">Mục lục trang</div>
+          <ul class="toc-list" id="toc-list"></ul>
+        </div>
+      </aside>
+    </div>
+    <div class="bottom-nav" id="bottom-nav"></div>
+  </div>
+</div>
+<div id="lightbox-overlay"><button id="lightbox-close">✕</button><img src="" alt=""></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="../../js/nav-data.js"></script>
+<script src="../../js/i18n.js"></script>
+<script src="../../js/main.js"></script>
+<script src="../../js/toc.js"></script>
+<script src="../../js/search.js"></script>
+</body>
+</html>

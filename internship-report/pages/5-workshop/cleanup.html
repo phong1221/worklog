@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dọn Dẹp Tài Nguyên – Workshop VPC Endpoints | AWS Internship</title>
+  <meta name="description" content="Hướng dẫn xóa tất cả tài nguyên AWS đã tạo trong workshop để tránh bị tính phí.">
+  <link rel="stylesheet" href="../../css/main.css">
+  <link rel="stylesheet" href="../../css/sidebar.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+</head>
+<body data-root="../../" data-page="workshop-cleanup">
+<div id="reading-progress"></div>
+<div class="page-wrapper">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <a href="../../index.html" class="sidebar-logo">
+        <img src="../../images/logo.png" alt="Logo" onerror="this.style.display='none'">
+        <div class="sidebar-logo-text">
+          <div class="sidebar-logo-title" data-i18n="site.title">Báo Cáo Thực Tập</div>
+          <div class="sidebar-logo-subtitle" data-i18n="site.subtitle">Đặng Quang Phong · AWS Intern</div>
+        </div>
+      </a>
+      <div class="sidebar-search">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="sidebar-search" placeholder="Tìm kiếm...">
+        <div class="search-results" id="search-results"></div>
+      </div>
+    </div>
+    <nav class="sidebar-nav"><div id="sidebar-nav"></div></nav>
+    <div class="sidebar-footer">
+      <a href="https://cloudjourney.awsstudygroup.com" target="_blank">🌐 AWS Study Group Blog</a>
+    </div>
+  </aside>
+  <div class="sidebar-overlay" id="sidebar-overlay"></div>
+  <div class="main-area" id="main-area">
+    <header class="topbar">
+      <button class="hamburger-btn" id="hamburger-btn">☰</button>
+      <nav class="breadcrumb" id="breadcrumb"></nav>
+      <div class="topbar-right"><div class="lang-toggle">
+        <button class="lang-btn active" data-lang="vi">VI</button>
+        <button class="lang-btn" data-lang="en">EN</button>
+      </div></div>
+    </header>
+    <div class="content-toc-wrapper">
+      <main class="content-area">
+        <div class="page-badge">🧹 Cleanup</div>
+        <h1>Dọn Dẹp Tài Nguyên</h1>
+
+        <div class="notice warning">
+          <p>⚠️ <strong>Quan trọng:</strong> Hãy xóa tất cả tài nguyên sau khi hoàn thành lab để tránh bị tính phí không mong muốn. Thực hiện theo thứ tự bên dưới để tránh lỗi dependency.</p>
+        </div>
+
+        <h2 id="thu-tu">Thứ Tự Xóa</h2>
+        <ol>
+          <li>Terminate EC2 Instance</li>
+          <li>Xóa VPC Endpoint</li>
+          <li>Empty và xóa S3 Bucket</li>
+          <li>Xóa IAM Role và Instance Profile</li>
+          <li>Xóa Security Group</li>
+          <li>Xóa Route Table</li>
+          <li>Xóa Subnets</li>
+          <li>Detach và xóa Internet Gateway</li>
+          <li>Xóa VPC</li>
+        </ol>
+
+        <h2 id="script-cleanup">Script Dọn Dẹp Tự Động</h2>
+        <pre><code class="language-bash">#!/bin/bash
+# cleanup.sh – Dọn dẹp tất cả tài nguyên workshop
+
+echo "=== Bắt đầu dọn dẹp ==="
+
+# 1. Terminate EC2 Instance
+echo "1. Terminate EC2..."
+INSTANCE_ID=$(aws ec2 describe-instances \
+  --filters "Name=tag:Name,Values=workshop-private-ec2" \
+  --query 'Reservations[0].Instances[0].InstanceId' --output text)
+aws ec2 terminate-instances --instance-ids $INSTANCE_ID
+aws ec2 wait instance-terminated --instance-ids $INSTANCE_ID
+echo "   EC2 terminated ✓"
+
+# 2. Xóa VPC Endpoint
+echo "2. Xóa VPC Endpoint..."
+ENDPOINT_ID=$(aws ec2 describe-vpc-endpoints \
+  --filters "Name=tag:Name,Values=workshop-s3-endpoint" \
+  --query 'VpcEndpoints[0].VpcEndpointId' --output text)
+aws ec2 delete-vpc-endpoints --vpc-endpoint-ids $ENDPOINT_ID
+echo "   VPC Endpoint deleted ✓"
+
+# 3. Empty và xóa S3 Bucket
+echo "3. Xóa S3 Bucket..."
+BUCKET_NAME=$(aws s3api list-buckets \
+  --query 'Buckets[?starts_with(Name, `workshop-vpc-endpoint`)].Name' \
+  --output text)
+aws s3 rm s3://$BUCKET_NAME --recursive
+aws s3api delete-bucket --bucket $BUCKET_NAME --region ap-southeast-1
+echo "   S3 Bucket deleted ✓"
+
+# 4. Xóa IAM
+echo "4. Xóa IAM..."
+aws iam remove-role-from-instance-profile \
+  --instance-profile-name workshop-ec2-profile \
+  --role-name workshop-ec2-s3-role
+aws iam delete-instance-profile --instance-profile-name workshop-ec2-profile
+aws iam detach-role-policy \
+  --role-name workshop-ec2-s3-role \
+  --policy-arn arn:aws:iam::aws:policy/AmazonS3ReadOnlyAccess
+aws iam detach-role-policy \
+  --role-name workshop-ec2-s3-role \
+  --policy-arn arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore
+aws iam delete-role --role-name workshop-ec2-s3-role
+echo "   IAM Role deleted ✓"
+
+# 5. Xóa Security Group
+echo "5. Xóa Security Group..."
+SG_ID=$(aws ec2 describe-security-groups \
+  --filters "Name=group-name,Values=workshop-ec2-sg" \
+  --query 'SecurityGroups[0].GroupId' --output text)
+aws ec2 delete-security-group --group-id $SG_ID
+echo "   Security Group deleted ✓"
+
+# 6. Xóa Route Table
+echo "6. Xóa Route Table..."
+VPC_ID=$(aws ec2 describe-vpcs \
+  --filters "Name=tag:Name,Values=workshop-vpc" \
+  --query 'Vpcs[0].VpcId' --output text)
+PRIVATE_RT_ID=$(aws ec2 describe-route-tables \
+  --filters "Name=tag:Name,Values=private-rt" \
+  --query 'RouteTables[0].RouteTableId' --output text)
+ASSOC_ID=$(aws ec2 describe-route-tables \
+  --route-table-ids $PRIVATE_RT_ID \
+  --query 'RouteTables[0].Associations[0].RouteTableAssociationId' --output text)
+aws ec2 disassociate-route-table --association-id $ASSOC_ID
+aws ec2 delete-route-table --route-table-id $PRIVATE_RT_ID
+echo "   Route Table deleted ✓"
+
+# 7. Xóa Subnets
+echo "7. Xóa Subnets..."
+for SUBNET_NAME in "public-subnet" "private-subnet"; do
+  SUBNET_ID=$(aws ec2 describe-subnets \
+    --filters "Name=tag:Name,Values=$SUBNET_NAME" \
+    --query 'Subnets[0].SubnetId' --output text)
+  aws ec2 delete-subnet --subnet-id $SUBNET_ID
+  echo "   $SUBNET_NAME deleted ✓"
+done
+
+# 8. Xóa Internet Gateway
+echo "8. Xóa Internet Gateway..."
+IGW_ID=$(aws ec2 describe-internet-gateways \
+  --filters "Name=tag:Name,Values=workshop-igw" \
+  --query 'InternetGateways[0].InternetGatewayId' --output text)
+aws ec2 detach-internet-gateway --internet-gateway-id $IGW_ID --vpc-id $VPC_ID
+aws ec2 delete-internet-gateway --internet-gateway-id $IGW_ID
+echo "   IGW deleted ✓"
+
+# 9. Xóa VPC
+echo "9. Xóa VPC..."
+aws ec2 delete-vpc --vpc-id $VPC_ID
+echo "   VPC deleted ✓"
+
+echo ""
+echo "=== Dọn dẹp hoàn tất! Không còn tài nguyên nào bị tính phí. ==="</code></pre>
+
+        <div class="notice success">
+          <p>✅ <strong>Workshop hoàn thành!</strong> Bạn đã học được cách thiết lập bảo mật truy cập S3 từ VPC bằng Gateway Endpoint. Đây là một pattern quan trọng trong thiết kế hệ thống AWS an toàn và tiết kiệm chi phí.</p>
+        </div>
+
+        <h2 id="tiep-theo">Bước Tiếp Theo</h2>
+        <ul>
+          <li>🔗 Đọc <a href="../../pages/3-blogs/blog1.html">Blog về VPC Endpoints</a> để nắm thêm lý thuyết</li>
+          <li>☁️ Khám phá <strong>Interface Endpoint (PrivateLink)</strong> cho các dịch vụ khác</li>
+          <li>📜 Tìm hiểu về <strong>AWS PrivateLink</strong> để expose service của bạn ra ngoài VPC an toàn</li>
+          <li>🏅 Cân nhắc thi <strong>AWS Solutions Architect Associate</strong> để củng cố kiến thức</li>
+        </ul>
+
+      </main>
+      <aside class="right-toc">
+        <div class="toc-sticky">
+          <div class="toc-title">Mục lục trang</div>
+          <ul class="toc-list" id="toc-list"></ul>
+        </div>
+      </aside>
+    </div>
+    <div class="bottom-nav" id="bottom-nav"></div>
+  </div>
+</div>
+<div id="lightbox-overlay"><button id="lightbox-close">✕</button><img src="" alt=""></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="../../js/nav-data.js"></script>
+<script src="../../js/i18n.js"></script>
+<script src="../../js/main.js"></script>
+<script src="../../js/toc.js"></script>
+<script src="../../js/search.js"></script>
+</body>
+</html>

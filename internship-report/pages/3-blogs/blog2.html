@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="vi"><head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Blog 2: IAM Best Practices | AWS Internship</title>
+  <link rel="stylesheet" href="../../css/main.css">
+  <link rel="stylesheet" href="../../css/sidebar.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+</head>
+<body data-root="../../" data-page="blog2">
+<div id="reading-progress"></div>
+<div class="page-wrapper">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <a href="../../index.html" class="sidebar-logo">
+        <img src="../../images/logo.png" alt="Logo" onerror="this.style.display='none'">
+        <div class="sidebar-logo-text">
+          <div class="sidebar-logo-title" data-i18n="site.title">Bao Cao Thuc Tap</div>
+          <div class="sidebar-logo-subtitle" data-i18n="site.subtitle">Dang Quang Phong</div>
+        </div>
+      </a>
+      <div class="sidebar-search">
+        <span class="search-icon">&#128269;</span>
+        <input type="text" id="sidebar-search" placeholder="Tim kiem...">
+        <div class="search-results" id="search-results"></div>
+      </div>
+    </div>
+    <nav class="sidebar-nav"><div id="sidebar-nav"></div></nav>
+    <div class="sidebar-footer"><a href="https://cloudjourney.awsstudygroup.com" target="_blank">&#127760; AWS Study Group Blog</a></div>
+  </aside>
+  <div class="sidebar-overlay" id="sidebar-overlay"></div>
+  <div class="main-area" id="main-area">
+    <header class="topbar">
+      <button class="hamburger-btn" id="hamburger-btn">&#9776;</button>
+      <nav class="breadcrumb" id="breadcrumb"></nav>
+      <div class="topbar-right"><div class="lang-toggle">
+        <button class="lang-btn active" data-lang="vi">VI</button>
+        <button class="lang-btn" data-lang="en">EN</button>
+      </div></div>
+    </header>
+    <div class="content-toc-wrapper">
+      <main class="content-area"><div class="page-badge">&#9997;&#65039; Blog 2</div>
+<h1>IAM Best Practices &#8211; Least Privilege Trong Thuc Te</h1>
+<p style="color:#888;font-size:.9rem">&#128197; 18/10/2025 &bull; Dang Quang Phong</p>
+<h2 id="least-privilege">Nguyen Tac Least Privilege</h2>
+<p>Chi cap quyen toi thieu can thiet. Day la nguyen tac bao mat co ban va quan trong nhat tren AWS.</p>
+<h2 id="best-practices">Best Practices</h2>
+<ul>
+  <li>&#128274; Khong dung root account cho daily tasks</li>
+  <li>&#128274; Bat MFA cho tat ca users</li>
+  <li>&#128274; Dung IAM Roles thay vi IAM Users cho applications</li>
+  <li>&#128274; Review va rotate access keys dinh ky</li>
+  <li>&#128274; Su dung IAM Access Analyzer</li>
+</ul>
+<h2 id="vi-du">Vi Du Policy</h2>
+<pre><code class="language-json">{
+  "Version": "2012-10-17",
+  "Statement": [{
+    "Effect": "Allow",
+    "Action": ["s3:GetObject", "s3:PutObject"],
+    "Resource": "arn:aws:s3:::my-app-bucket/*",
+    "Condition": {
+      "StringEquals": {"aws:RequestedRegion": "ap-southeast-1"}
+    }
+  }]
+}</code></pre>
+<div class="notice success"><p>&#9989; Policy tren chi cho phep GetObject va PutObject vao dung bucket, gioi han theo region.</p></div></main>
+      <aside class="right-toc"><div class="toc-sticky">
+        <div class="toc-title">Muc luc trang</div>
+        <ul class="toc-list" id="toc-list"></ul>
+      </div></aside>
+    </div>
+    <div class="bottom-nav" id="bottom-nav"></div>
+  </div>
+</div>
+<div id="lightbox-overlay"><button id="lightbox-close">&#10005;</button><img src="" alt=""></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="../../js/nav-data.js"></script>
+<script src="../../js/i18n.js"></script>
+<script src="../../js/main.js"></script>
+<script src="../../js/toc.js"></script>
+<script src="../../js/search.js"></script>
+</body></html>

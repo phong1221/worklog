@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tổng Quan Workshop – VPC Endpoints | AWS Internship</title>
+  <meta name="description" content="Tổng quan workshop Secure Hybrid Access to S3 using VPC Endpoints – kiến trúc và mục tiêu.">
+  <link rel="stylesheet" href="../../css/main.css">
+  <link rel="stylesheet" href="../../css/sidebar.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+</head>
+<body data-root="../../" data-page="workshop-overview">
+<div id="reading-progress"></div>
+<div class="page-wrapper">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <a href="../../index.html" class="sidebar-logo">
+        <img src="../../images/logo.png" alt="Logo" onerror="this.style.display='none'">
+        <div class="sidebar-logo-text">
+          <div class="sidebar-logo-title" data-i18n="site.title">Báo Cáo Thực Tập</div>
+          <div class="sidebar-logo-subtitle" data-i18n="site.subtitle">Đặng Quang Phong · AWS Intern</div>
+        </div>
+      </a>
+      <div class="sidebar-search">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="sidebar-search" placeholder="Tìm kiếm...">
+        <div class="search-results" id="search-results"></div>
+      </div>
+    </div>
+    <nav class="sidebar-nav"><div id="sidebar-nav"></div></nav>
+    <div class="sidebar-footer">
+      <a href="https://cloudjourney.awsstudygroup.com" target="_blank">🌐 AWS Study Group Blog</a>
+    </div>
+  </aside>
+  <div class="sidebar-overlay" id="sidebar-overlay"></div>
+  <div class="main-area" id="main-area">
+    <header class="topbar">
+      <button class="hamburger-btn" id="hamburger-btn">☰</button>
+      <nav class="breadcrumb" id="breadcrumb"></nav>
+      <div class="topbar-right"><div class="lang-toggle">
+        <button class="lang-btn active" data-lang="vi">VI</button>
+        <button class="lang-btn" data-lang="en">EN</button>
+      </div></div>
+    </header>
+    <div class="content-toc-wrapper">
+      <main class="content-area">
+        <div class="page-badge">📋 Workshop Overview</div>
+        <h1>Tổng Quan Workshop</h1>
+
+        <h2 id="bai-toan">Bài Toán</h2>
+        <p>Trong môi trường doanh nghiệp, các ứng dụng chạy trong VPC thường cần truy cập Amazon S3 để đọc/ghi dữ liệu. Mặc định, traffic này sẽ đi qua <strong>public internet</strong>, dẫn đến các rủi ro bảo mật và chi phí phát sinh từ NAT Gateway.</p>
+
+        <div class="notice warning">
+          <p>⚠️ <strong>Vấn đề:</strong> Traffic S3 đi qua public internet → Rủi ro bảo mật, chi phí NAT Gateway cao, không tuân thủ compliance requirements.</p>
+        </div>
+
+        <h2 id="giai-phap">Giải Pháp</h2>
+        <p>Sử dụng <strong>VPC Gateway Endpoint</strong> để tạo kết nối private trực tiếp từ VPC đến S3, không đi qua internet.</p>
+
+        <div class="notice success">
+          <p>✅ <strong>Lợi ích:</strong> Miễn phí, traffic không rời AWS network, tăng bảo mật, giảm latency, loại bỏ chi phí NAT Gateway cho traffic S3.</p>
+        </div>
+
+        <h2 id="kien-truc">Kiến Trúc</h2>
+        <img src="../../images/architecture.png" alt="Architecture Diagram" style="width:100%;border-radius:8px;margin:1rem 0;" onerror="this.style.display='none'">
+
+        <p>Kiến trúc bao gồm:</p>
+        <ul>
+          <li><strong>VPC</strong> với public subnet và private subnet</li>
+          <li><strong>EC2 instance</strong> trong private subnet (không có internet access)</li>
+          <li><strong>VPC Gateway Endpoint</strong> kết nối trực tiếp đến S3</li>
+          <li><strong>Route Table</strong> cập nhật với route đến S3 qua endpoint</li>
+          <li><strong>Endpoint Policy</strong> kiểm soát quyền truy cập</li>
+        </ul>
+
+        <h2 id="muc-tieu">Mục Tiêu Học Tập</h2>
+        <ul>
+          <li>Hiểu sự khác biệt giữa Gateway Endpoint và Interface Endpoint</li>
+          <li>Thiết lập VPC Gateway Endpoint cho Amazon S3</li>
+          <li>Cấu hình Endpoint Policy để kiểm soát truy cập</li>
+          <li>Xác minh traffic đi qua endpoint (không qua internet)</li>
+          <li>Áp dụng best practices bảo mật S3</li>
+        </ul>
+
+      </main>
+      <aside class="right-toc">
+        <div class="toc-sticky">
+          <div class="toc-title">Mục lục trang</div>
+          <ul class="toc-list" id="toc-list"></ul>
+        </div>
+      </aside>
+    </div>
+    <div class="bottom-nav" id="bottom-nav"></div>
+  </div>
+</div>
+<div id="lightbox-overlay"><button id="lightbox-close">✕</button><img src="" alt=""></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="../../js/nav-data.js"></script>
+<script src="../../js/i18n.js"></script>
+<script src="../../js/main.js"></script>
+<script src="../../js/toc.js"></script>
+<script src="../../js/search.js"></script>
+</body>
+</html>

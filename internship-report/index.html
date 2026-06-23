@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Báo Cáo Thực Tập – Đặng Quang Phong | AWS Vietnam</title>
+  <meta name="description" content="Website báo cáo thực tập của Đặng Quang Phong tại Công ty TNHH Amazon Web Services Viet Nam. Kỹ thuật phần mềm – Đại học Sài Gòn.">
+  <!-- CSS -->
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/sidebar.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <!-- Highlight.js -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+</head>
+<body data-root="./" data-page="home">
+
+<div id="reading-progress"></div>
+
+<div class="page-wrapper">
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <a href="index.html" class="sidebar-logo">
+        <img src="images/logo.png" alt="Logo" onerror="this.style.display='none'">
+        <div class="sidebar-logo-text">
+          <div class="sidebar-logo-title" data-i18n="site.title">Báo Cáo Thực Tập</div>
+          <div class="sidebar-logo-subtitle" data-i18n="site.subtitle">Đặng Quang Phong · AWS Intern</div>
+        </div>
+      </a>
+      <div class="sidebar-search">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="sidebar-search" data-i18n-placeholder="search.placeholder" placeholder="Tìm kiếm...">
+        <div class="search-results" id="search-results"></div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div id="sidebar-nav"></div>
+    </nav>
+
+    <div class="sidebar-footer">
+      <a href="https://cloudjourney.awsstudygroup.com" target="_blank" rel="noopener">
+        🌐 <span data-i18n="footer.blog">AWS Study Group Blog</span>
+      </a>
+      <a href="https://www.facebook.com/groups/AWSStudyGroup" target="_blank" rel="noopener">
+        👥 <span data-i18n="footer.group">Facebook Group</span>
+      </a>
+      <a href="https://github.com" target="_blank" rel="noopener">
+        🐙 <span data-i18n="footer.github">GitHub Repository</span>
+      </a>
+    </div>
+  </aside>
+
+  <!-- Overlay (mobile) -->
+  <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+  <!-- Main Area -->
+  <div class="main-area" id="main-area">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <button class="hamburger-btn" id="hamburger-btn" aria-label="Toggle sidebar">☰</button>
+      <nav class="breadcrumb" id="breadcrumb" aria-label="Breadcrumb"></nav>
+      <div class="topbar-right">
+        <div class="lang-toggle">
+          <button class="lang-btn active" data-lang="vi">VI</button>
+          <button class="lang-btn" data-lang="en">EN</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Content + TOC wrapper -->
+    <div class="content-toc-wrapper">
+      <!-- Main Content -->
+      <main class="content-area" id="main-content">
+
+        <!-- Hero Section -->
+        <div class="hero-section">
+          <div class="hero-inner">
+            <img class="hero-avatar" src="images/avatar.jpg" alt="Đặng Quang Phong" onerror="this.src='https://ui-avatars.com/api/?name=Dang+Quang+Phong&background=283e5b&color=f19e39&size=120'">
+            <div class="hero-info">
+              <div class="page-badge">🎓 AWS Intern 2025</div>
+              <h1>Đặng Quang Phong</h1>
+              <div class="hero-role">Workforce Bootcamp · First Cloud AI Journey</div>
+              <div class="hero-tags">
+                <span class="hero-tag">☁️ Amazon Web Services</span>
+                <span class="hero-tag">🏫 Đại học Sài Gòn</span>
+                <span class="hero-tag">💻 Kỹ thuật phần mềm</span>
+                <span class="hero-tag">📅 08/2025 – 10/2025</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Student Info -->
+        <h2 id="thong-tin-sinh-vien" data-i18n="home.studentInfo">Thông Tin Sinh Viên</h2>
+        <div class="info-grid">
+          <div class="info-card">
+            <div class="info-card-icon">👤</div>
+            <div class="info-card-label" data-i18n="student.name">Họ và Tên</div>
+            <div class="info-card-value">Đặng Quang Phong</div>
+          </div>
+          <div class="info-card">
+            <div class="info-card-icon">📱</div>
+            <div class="info-card-label" data-i18n="student.phone">Số Điện Thoại</div>
+            <div class="info-card-value"><a href="tel:0941354084">0941 354 084</a></div>
+          </div>
+          <div class="info-card">
+            <div class="info-card-icon">📧</div>
+            <div class="info-card-label" data-i18n="student.email">Email</div>
+            <div class="info-card-value"><a href="mailto:quangphong4321@gmail.com">quangphong4321@gmail.com</a></div>
+          </div>
+          <div class="info-card">
+            <div class="info-card-icon">🏫</div>
+            <div class="info-card-label" data-i18n="student.university">Trường Đại Học</div>
+            <div class="info-card-value">Đại học Sài Gòn</div>
+          </div>
+          <div class="info-card">
+            <div class="info-card-icon">💻</div>
+            <div class="info-card-label" data-i18n="student.major">Chuyên Ngành</div>
+            <div class="info-card-value">Kỹ thuật phần mềm</div>
+          </div>
+          <div class="info-card">
+            <div class="info-card-icon">🎓</div>
+            <div class="info-card-label" data-i18n="student.class">Lớp</div>
+            <div class="info-card-value">DCT1221</div>
+          </div>
+          <div class="info-card">
+            <div class="info-card-icon">🏢</div>
+            <div class="info-card-label" data-i18n="student.company">Công Ty Thực Tập</div>
+            <div class="info-card-value">Công ty TNHH Amazon Web Services Viet Nam</div>
+          </div>
+          <div class="info-card">
+            <div class="info-card-icon">🔖</div>
+            <div class="info-card-label" data-i18n="student.position">Vị Trí</div>
+            <div class="info-card-value" style="color:#aaa;font-style:italic">— (sẽ cập nhật sau)</div>
+          </div>
+          <div class="info-card">
+            <div class="info-card-icon">📅</div>
+            <div class="info-card-label" data-i18n="student.duration">Thời Gian Thực Tập</div>
+            <div class="info-card-value">12/08/2025 – 07/10/2025</div>
+          </div>
+        </div>
+
+        <!-- Welcome -->
+        <div class="notice info">
+          <p>ℹ️ <strong data-i18n="home.welcome">Chào mừng đến với báo cáo thực tập của tôi!</strong></p>
+          <p data-i18n="home.welcome.desc">Trang web này ghi lại toàn bộ hành trình thực tập 8 tuần tại Amazon Web Services Vietnam, bao gồm nhật ký công việc, đề xuất dự án, blog kỹ thuật, sự kiện đã tham gia, workshop và đánh giá cá nhân.</p>
+        </div>
+
+        <!-- Chapters -->
+        <h2 id="cac-chuong" data-i18n="home.chapters">Các Chương Báo Cáo</h2>
+        <div class="chapter-grid">
+          <a href="pages/1-worklog/index.html" class="chapter-card">
+            <div class="chapter-card-icon">📅</div>
+            <div class="chapter-card-num">Chương 1</div>
+            <div class="chapter-card-title" data-i18n="ch1.title">Worklog – Nhật Ký Công Việc</div>
+            <div class="chapter-card-desc" data-i18n="ch1.desc">8 tuần nhật ký công việc chi tiết trong quá trình thực tập</div>
+          </a>
+          <a href="pages/2-proposal/index.html" class="chapter-card">
+            <div class="chapter-card-icon">📋</div>
+            <div class="chapter-card-num">Chương 2</div>
+            <div class="chapter-card-title" data-i18n="ch2.title">Proposal – Đề Xuất Dự Án</div>
+            <div class="chapter-card-desc" data-i18n="ch2.desc">Kiến trúc và kế hoạch triển khai dự án VPC Endpoints</div>
+          </a>
+          <a href="pages/3-blogs/index.html" class="chapter-card">
+            <div class="chapter-card-icon">✍️</div>
+            <div class="chapter-card-num">Chương 3</div>
+            <div class="chapter-card-title" data-i18n="ch3.title">Blogs Posted – Bài Viết</div>
+            <div class="chapter-card-desc" data-i18n="ch3.desc">Các bài viết kỹ thuật đã đăng lên cộng đồng AWS</div>
+          </a>
+          <a href="pages/4-events/index.html" class="chapter-card">
+            <div class="chapter-card-icon">🎯</div>
+            <div class="chapter-card-num">Chương 4</div>
+            <div class="chapter-card-title" data-i18n="ch4.title">Events Participated – Sự Kiện</div>
+            <div class="chapter-card-desc" data-i18n="ch4.desc">Các sự kiện đã tham gia trong quá trình thực tập</div>
+          </a>
+          <a href="pages/5-workshop/index.html" class="chapter-card">
+            <div class="chapter-card-icon">🛠️</div>
+            <div class="chapter-card-num">Chương 5</div>
+            <div class="chapter-card-title" data-i18n="ch5.title">Workshop – Thực Hành</div>
+            <div class="chapter-card-desc" data-i18n="ch5.desc">Workshop kỹ thuật: Secure Hybrid Access to S3 using VPC Endpoints</div>
+          </a>
+          <a href="pages/6-self-evaluation/index.html" class="chapter-card">
+            <div class="chapter-card-icon">📊</div>
+            <div class="chapter-card-num">Chương 6</div>
+            <div class="chapter-card-title" data-i18n="ch6.title">Self-Evaluation – Tự Đánh Giá</div>
+            <div class="chapter-card-desc" data-i18n="ch6.desc">Đánh giá kết quả và kinh nghiệm thu được sau thực tập</div>
+          </a>
+          <a href="pages/7-feedback/index.html" class="chapter-card">
+            <div class="chapter-card-icon">💬</div>
+            <div class="chapter-card-num">Chương 7</div>
+            <div class="chapter-card-title" data-i18n="ch7.title">Sharing & Feedback – Chia Sẻ</div>
+            <div class="chapter-card-desc" data-i18n="ch7.desc">Cảm nhận và phản hồi về chương trình thực tập</div>
+          </a>
+        </div>
+
+      </main><!-- /content-area -->
+
+      <!-- Right TOC -->
+      <aside class="right-toc">
+        <div class="toc-sticky">
+          <div class="toc-title">Mục lục trang</div>
+          <ul class="toc-list" id="toc-list"></ul>
+        </div>
+      </aside>
+    </div><!-- /content-toc-wrapper -->
+
+    <!-- Bottom Navigation -->
+    <div class="bottom-nav" id="bottom-nav"></div>
+
+  </div><!-- /main-area -->
+</div><!-- /page-wrapper -->
+
+<!-- Lightbox -->
+<div id="lightbox-overlay">
+  <button id="lightbox-close" aria-label="Close">✕</button>
+  <img src="" alt="">
+</div>
+
+<!-- Scripts -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="js/nav-data.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/main.js"></script>
+<script src="js/toc.js"></script>
+<script src="js/search.js"></script>
+</body>
+</html>

@@ -1,0 +1,93 @@
+/* ============================================
+   RESPONSIVE.CSS - Breakpoints & Mobile
+   ============================================ */
+
+/* ---- >= 1200px: Full 3-column ---- */
+@media (min-width: 1200px) {
+  .right-toc { display: block; }
+  .content-area { max-width: 860px; }
+}
+
+/* ---- 768px – 1199px: 2-column (no TOC) ---- */
+@media (max-width: 1199px) {
+  .right-toc { display: none; }
+  .content-area { max-width: 100%; }
+}
+
+/* ---- < 1024px: Slightly narrower sidebar ---- */
+@media (max-width: 1024px) {
+  :root { --sidebar-width: 280px; }
+}
+
+/* ---- < 768px: Mobile single column ---- */
+@media (max-width: 767px) {
+  .sidebar {
+    transform: translateX(-100%);
+    z-index: 200;
+    box-shadow: none;
+  }
+  .sidebar.mobile-open {
+    transform: translateX(0);
+    box-shadow: 4px 0 30px rgba(0,0,0,.5);
+  }
+
+  .main-area {
+    margin-left: 0 !important;
+  }
+
+  .topbar {
+    padding: var(--space-1) var(--space-2);
+  }
+
+  .content-area {
+    padding: var(--space-3) var(--space-2);
+  }
+
+  .content-area h1 { font-size: 1.5rem; }
+  .content-area h2 { font-size: 1.2rem; }
+
+  .bottom-nav {
+    flex-direction: column;
+    padding: var(--space-3) var(--space-2);
+    gap: var(--space-2);
+  }
+  .bottom-nav a { max-width: 100%; }
+  .bottom-nav-placeholder { display: none; }
+
+  .hero-inner {
+    flex-direction: column;
+    text-align: center;
+    gap: var(--space-3);
+  }
+  .hero-tags { justify-content: center; }
+  .hero-info h1 { font-size: 1.4rem !important; }
+
+  .info-grid { grid-template-columns: 1fr; }
+  .chapter-grid { grid-template-columns: 1fr; }
+
+  .sidebar-overlay.visible { display: block; }
+
+  .topbar-right .lang-toggle { display: flex; }
+}
+
+/* ---- Tablet adjustments ---- */
+@media (max-width: 900px) {
+  .hero-section { padding: var(--space-4); }
+  .content-area { padding: var(--space-4) var(--space-3); }
+}
+
+/* ---- Print styles ---- */
+@media print {
+  .sidebar, .right-toc, .topbar, .bottom-nav,
+  #lightbox-overlay, #reading-progress { display: none !important; }
+  .main-area { margin-left: 0 !important; }
+  .content-area { padding: 0; max-width: 100%; }
+  .content-area h1, .content-area h2, .content-area h3 { break-after: avoid; }
+  pre { white-space: pre-wrap; word-break: break-word; }
+}
+
+/* ---- Scrollbar (global) ---- */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #ccc; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #aaa; }

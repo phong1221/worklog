@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lab Step 2 – Tạo S3 Bucket & IAM | AWS Internship</title>
+  <meta name="description" content="Bước 2: Tạo S3 Bucket và cấu hình IAM cho workshop VPC Endpoints.">
+  <link rel="stylesheet" href="../../css/main.css">
+  <link rel="stylesheet" href="../../css/sidebar.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+</head>
+<body data-root="../../" data-page="workshop-step2">
+<div id="reading-progress"></div>
+<div class="page-wrapper">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <a href="../../index.html" class="sidebar-logo">
+        <img src="../../images/logo.png" alt="Logo" onerror="this.style.display='none'">
+        <div class="sidebar-logo-text">
+          <div class="sidebar-logo-title" data-i18n="site.title">Báo Cáo Thực Tập</div>
+          <div class="sidebar-logo-subtitle" data-i18n="site.subtitle">Đặng Quang Phong · AWS Intern</div>
+        </div>
+      </a>
+      <div class="sidebar-search">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="sidebar-search" placeholder="Tìm kiếm...">
+        <div class="search-results" id="search-results"></div>
+      </div>
+    </div>
+    <nav class="sidebar-nav"><div id="sidebar-nav"></div></nav>
+    <div class="sidebar-footer">
+      <a href="https://cloudjourney.awsstudygroup.com" target="_blank">🌐 AWS Study Group Blog</a>
+    </div>
+  </aside>
+  <div class="sidebar-overlay" id="sidebar-overlay"></div>
+  <div class="main-area" id="main-area">
+    <header class="topbar">
+      <button class="hamburger-btn" id="hamburger-btn">☰</button>
+      <nav class="breadcrumb" id="breadcrumb"></nav>
+      <div class="topbar-right"><div class="lang-toggle">
+        <button class="lang-btn active" data-lang="vi">VI</button>
+        <button class="lang-btn" data-lang="en">EN</button>
+      </div></div>
+    </header>
+    <div class="content-toc-wrapper">
+      <main class="content-area">
+        <div class="page-badge">2️⃣ Lab Step 2</div>
+        <h1>Bước 2 – Tạo S3 Bucket & IAM Role</h1>
+
+        <p>Trong bước này, chúng ta sẽ tạo <strong>S3 Bucket</strong> để lưu trữ dữ liệu và cấu hình <strong>IAM Role</strong> cho EC2 instance.</p>
+
+        <h2 id="tao-s3-bucket">Tạo S3 Bucket</h2>
+        <pre><code class="language-bash"># Tạo S3 bucket (tên phải unique toàn cầu)
+BUCKET_NAME="workshop-vpc-endpoint-$(date +%s)"
+aws s3api create-bucket \
+  --bucket $BUCKET_NAME \
+  --region ap-southeast-1 \
+  --create-bucket-configuration LocationConstraint=ap-southeast-1
+
+echo "Bucket name: $BUCKET_NAME"
+
+# Upload một file test
+echo "Hello from VPC Endpoint!" > test.txt
+aws s3 cp test.txt s3://$BUCKET_NAME/test.txt
+
+# Kiểm tra
+aws s3 ls s3://$BUCKET_NAME</code></pre>
+
+        <h2 id="block-public-access">Block Public Access</h2>
+        <pre><code class="language-bash"># Đảm bảo bucket không có public access
+aws s3api put-public-access-block \
+  --bucket $BUCKET_NAME \
+  --public-access-block-configuration \
+    BlockPublicAcls=true,\
+    IgnorePublicAcls=true,\
+    BlockPublicPolicy=true,\
+    RestrictPublicBuckets=true</code></pre>
+
+        <h2 id="tao-iam-role">Tạo IAM Role cho EC2</h2>
+        <pre><code class="language-json">// trust-policy.json
+{
+  "Version": "2012-10-17",
+  "Statement": [{
+    "Effect": "Allow",
+    "Principal": { "Service": "ec2.amazonaws.com" },
+    "Action": "sts:AssumeRole"
+  }]
+}</code></pre>
+
+        <pre><code class="language-bash"># Tạo IAM Role
+aws iam create-role \
+  --role-name workshop-ec2-s3-role \
+  --assume-role-policy-document file://trust-policy.json
+
+# Attach policy S3 Read-Only
+aws iam attach-role-policy \
+  --role-name workshop-ec2-s3-role \
+  --policy-arn arn:aws:iam::aws:policy/AmazonS3ReadOnlyAccess
+
+# Tạo instance profile
+aws iam create-instance-profile \
+  --instance-profile-name workshop-ec2-profile
+
+aws iam add-role-to-instance-profile \
+  --instance-profile-name workshop-ec2-profile \
+  --role-name workshop-ec2-s3-role</code></pre>
+
+        <h2 id="tao-ec2">Tạo EC2 Instance trong Private Subnet</h2>
+        <pre><code class="language-bash">PRIVATE_SUBNET_ID=$(aws ec2 describe-subnets \
+  --filters "Name=tag:Name,Values=private-subnet" \
+  --query 'Subnets[0].SubnetId' --output text)
+
+# Tạo Security Group
+SG_ID=$(aws ec2 create-security-group \
+  --group-name workshop-ec2-sg \
+  --description "Workshop EC2 Security Group" \
+  --vpc-id $VPC_ID \
+  --query 'GroupId' --output text)
+
+# Tạo EC2 instance (Amazon Linux 2)
+INSTANCE_ID=$(aws ec2 run-instances \
+  --image-id ami-0df7a207adb9748c7 \
+  --instance-type t3.micro \
+  --subnet-id $PRIVATE_SUBNET_ID \
+  --security-group-ids $SG_ID \
+  --iam-instance-profile Name=workshop-ec2-profile \
+  --no-associate-public-ip-address \
+  --tag-specifications 'ResourceType=instance,Tags=[{Key=Name,Value=workshop-private-ec2}]' \
+  --query 'Instances[0].InstanceId' --output text)
+
+echo "Instance ID: $INSTANCE_ID"</code></pre>
+
+        <div class="notice success">
+          <p>✅ <strong>Hoàn thành bước 2!</strong> S3 Bucket đã tạo với public access bị block, IAM Role gắn với EC2 trong private subnet. Tiếp tục với <a href="lab-step3.html">Bước 3</a>.</p>
+        </div>
+
+      </main>
+      <aside class="right-toc">
+        <div class="toc-sticky">
+          <div class="toc-title">Mục lục trang</div>
+          <ul class="toc-list" id="toc-list"></ul>
+        </div>
+      </aside>
+    </div>
+    <div class="bottom-nav" id="bottom-nav"></div>
+  </div>
+</div>
+<div id="lightbox-overlay"><button id="lightbox-close">✕</button><img src="" alt=""></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="../../js/nav-data.js"></script>
+<script src="../../js/i18n.js"></script>
+<script src="../../js/main.js"></script>
+<script src="../../js/toc.js"></script>
+<script src="../../js/search.js"></script>
+</body>
+</html>

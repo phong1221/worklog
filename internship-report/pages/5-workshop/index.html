@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Workshop – Secure Hybrid Access to S3 | AWS Internship</title>
+  <meta name="description" content="Workshop hướng dẫn bảo mật truy cập S3 sử dụng VPC Endpoints, được tổ chức tại AWS Study Group Vietnam.">
+  <link rel="stylesheet" href="../../css/main.css">
+  <link rel="stylesheet" href="../../css/sidebar.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+</head>
+<body data-root="../../" data-page="workshop">
+<div id="reading-progress"></div>
+<div class="page-wrapper">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <a href="../../index.html" class="sidebar-logo">
+        <img src="../../images/logo.png" alt="Logo" onerror="this.style.display='none'">
+        <div class="sidebar-logo-text">
+          <div class="sidebar-logo-title" data-i18n="site.title">Báo Cáo Thực Tập</div>
+          <div class="sidebar-logo-subtitle" data-i18n="site.subtitle">Đặng Quang Phong · AWS Intern</div>
+        </div>
+      </a>
+      <div class="sidebar-search">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="sidebar-search" data-i18n-placeholder="search.placeholder" placeholder="Tìm kiếm...">
+        <div class="search-results" id="search-results"></div>
+      </div>
+    </div>
+    <nav class="sidebar-nav"><div id="sidebar-nav"></div></nav>
+    <div class="sidebar-footer">
+      <a href="https://cloudjourney.awsstudygroup.com" target="_blank">🌐 <span data-i18n="footer.blog">AWS Study Group Blog</span></a>
+      <a href="https://www.facebook.com/groups/AWSStudyGroup" target="_blank">👥 <span data-i18n="footer.group">Facebook Group</span></a>
+    </div>
+  </aside>
+  <div class="sidebar-overlay" id="sidebar-overlay"></div>
+  <div class="main-area" id="main-area">
+    <header class="topbar">
+      <button class="hamburger-btn" id="hamburger-btn">☰</button>
+      <nav class="breadcrumb" id="breadcrumb"></nav>
+      <div class="topbar-right">
+        <div class="lang-toggle">
+          <button class="lang-btn active" data-lang="vi">VI</button>
+          <button class="lang-btn" data-lang="en">EN</button>
+        </div>
+      </div>
+    </header>
+    <div class="content-toc-wrapper">
+      <main class="content-area">
+
+        <div class="page-badge">🛠️ Chương 5</div>
+        <h1>Workshop – Secure Hybrid Access to S3</h1>
+
+        <p>Workshop thực hành hướng dẫn cách bảo mật truy cập Amazon S3 trong môi trường hybrid cloud sử dụng <strong>VPC Endpoints & PrivateLink</strong>, được tổ chức trong khuôn khổ chương trình AWS Study Group Vietnam.</p>
+
+        <div class="notice info">
+          <p>ℹ️ <strong>Thông tin workshop:</strong> Thời gian hoàn thành ước tính: <strong>2–3 giờ</strong>. Yêu cầu: Tài khoản AWS (Free Tier đủ dùng). Chi phí ước tính: ~$0.50–$1.00 USD.</p>
+        </div>
+
+        <h2 id="gioi-thieu">Giới Thiệu</h2>
+
+        <p>Workshop này được thiết kế dành cho các kỹ sư cloud muốn hiểu sâu về cách thiết lập truy cập bảo mật giữa môi trường on-premises/VPC với Amazon S3 mà không đi qua public internet.</p>
+
+        <h2 id="noi-dung">Nội Dung Workshop</h2>
+
+        <div class="chapter-grid">
+          <a href="overview.html" class="chapter-card">
+            <div class="chapter-card-icon">📋</div>
+            <div class="chapter-card-num">Tổng Quan</div>
+            <div class="chapter-card-title">Giới thiệu & Kiến trúc</div>
+            <div class="chapter-card-desc">Hiểu bài toán và thiết kế giải pháp tổng thể</div>
+          </a>
+          <a href="prerequisites.html" class="chapter-card">
+            <div class="chapter-card-icon">✅</div>
+            <div class="chapter-card-num">Điều Kiện</div>
+            <div class="chapter-card-title">Yêu Cầu Trước Khi Bắt Đầu</div>
+            <div class="chapter-card-desc">Chuẩn bị tài khoản AWS và môi trường làm việc</div>
+          </a>
+          <a href="lab-step1.html" class="chapter-card">
+            <div class="chapter-card-icon">1️⃣</div>
+            <div class="chapter-card-num">Lab Step 1</div>
+            <div class="chapter-card-title">Tạo VPC & Subnet</div>
+            <div class="chapter-card-desc">Thiết lập hạ tầng mạng cơ bản</div>
+          </a>
+          <a href="lab-step2.html" class="chapter-card">
+            <div class="chapter-card-icon">2️⃣</div>
+            <div class="chapter-card-num">Lab Step 2</div>
+            <div class="chapter-card-title">Tạo S3 Bucket & IAM</div>
+            <div class="chapter-card-desc">Cấu hình lưu trữ và phân quyền truy cập</div>
+          </a>
+          <a href="lab-step3.html" class="chapter-card">
+            <div class="chapter-card-icon">3️⃣</div>
+            <div class="chapter-card-num">Lab Step 3</div>
+            <div class="chapter-card-title">Tạo VPC Gateway Endpoint</div>
+            <div class="chapter-card-desc">Cấu hình endpoint để S3 không đi qua internet</div>
+          </a>
+          <a href="lab-step4.html" class="chapter-card">
+            <div class="chapter-card-icon">4️⃣</div>
+            <div class="chapter-card-num">Lab Step 4</div>
+            <div class="chapter-card-title">Kiểm Tra & Xác Nhận</div>
+            <div class="chapter-card-desc">Test kết nối và verify bảo mật</div>
+          </a>
+          <a href="cleanup.html" class="chapter-card">
+            <div class="chapter-card-icon">🧹</div>
+            <div class="chapter-card-num">Dọn Dẹp</div>
+            <div class="chapter-card-title">Xóa Tài Nguyên</div>
+            <div class="chapter-card-desc">Tránh bị tính phí sau khi hoàn thành lab</div>
+          </a>
+        </div>
+
+        <h2 id="kien-truc">Kiến Trúc Giải Pháp</h2>
+
+        <img src="../../images/architecture.png" alt="Architecture Diagram – VPC Endpoints" style="width:100%;border-radius:8px;margin:1rem 0;" onerror="this.style.display='none'">
+
+        <h2 id="ket-qua">Kết Quả Đạt Được</h2>
+
+        <div class="notice success">
+          <p>✅ Sau khi hoàn thành workshop, bạn sẽ có thể: thiết lập VPC Gateway Endpoint cho S3, cấu hình Endpoint Policy, kiểm tra traffic không đi qua NAT Gateway, và hiểu rõ sự khác biệt giữa Gateway và Interface Endpoint.</p>
+        </div>
+
+      </main>
+      <aside class="right-toc">
+        <div class="toc-sticky">
+          <div class="toc-title">Mục lục trang</div>
+          <ul class="toc-list" id="toc-list"></ul>
+        </div>
+      </aside>
+    </div>
+    <div class="bottom-nav" id="bottom-nav"></div>
+  </div>
+</div>
+<div id="lightbox-overlay"><button id="lightbox-close">✕</button><img src="" alt=""></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="../../js/nav-data.js"></script>
+<script src="../../js/i18n.js"></script>
+<script src="../../js/main.js"></script>
+<script src="../../js/toc.js"></script>
+<script src="../../js/search.js"></script>
+</body>
+</html>

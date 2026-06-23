@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Điều Kiện Trước – Workshop VPC Endpoints | AWS Internship</title>
+  <meta name="description" content="Yêu cầu và điều kiện cần chuẩn bị trước khi thực hành workshop VPC Endpoints.">
+  <link rel="stylesheet" href="../../css/main.css">
+  <link rel="stylesheet" href="../../css/sidebar.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+</head>
+<body data-root="../../" data-page="workshop-prerequisites">
+<div id="reading-progress"></div>
+<div class="page-wrapper">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <a href="../../index.html" class="sidebar-logo">
+        <img src="../../images/logo.png" alt="Logo" onerror="this.style.display='none'">
+        <div class="sidebar-logo-text">
+          <div class="sidebar-logo-title" data-i18n="site.title">Báo Cáo Thực Tập</div>
+          <div class="sidebar-logo-subtitle" data-i18n="site.subtitle">Đặng Quang Phong · AWS Intern</div>
+        </div>
+      </a>
+      <div class="sidebar-search">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="sidebar-search" placeholder="Tìm kiếm...">
+        <div class="search-results" id="search-results"></div>
+      </div>
+    </div>
+    <nav class="sidebar-nav"><div id="sidebar-nav"></div></nav>
+    <div class="sidebar-footer">
+      <a href="https://cloudjourney.awsstudygroup.com" target="_blank">🌐 AWS Study Group Blog</a>
+    </div>
+  </aside>
+  <div class="sidebar-overlay" id="sidebar-overlay"></div>
+  <div class="main-area" id="main-area">
+    <header class="topbar">
+      <button class="hamburger-btn" id="hamburger-btn">☰</button>
+      <nav class="breadcrumb" id="breadcrumb"></nav>
+      <div class="topbar-right"><div class="lang-toggle">
+        <button class="lang-btn active" data-lang="vi">VI</button>
+        <button class="lang-btn" data-lang="en">EN</button>
+      </div></div>
+    </header>
+    <div class="content-toc-wrapper">
+      <main class="content-area">
+        <div class="page-badge">✅ Prerequisites</div>
+        <h1>Điều Kiện Trước Khi Bắt Đầu</h1>
+
+        <h2 id="tai-khoan">Tài Khoản AWS</h2>
+        <div class="notice info">
+          <p>ℹ️ Workshop này có thể thực hiện với <strong>AWS Free Tier</strong>. Chi phí ước tính dưới <strong>$1 USD</strong> nếu dọn dẹp tài nguyên sau khi hoàn thành.</p>
+        </div>
+        <ul>
+          <li>✅ Tài khoản AWS đang hoạt động (Free Tier hoặc trả phí)</li>
+          <li>✅ IAM user/role với quyền: <code>AmazonVPCFullAccess</code>, <code>AmazonS3FullAccess</code>, <code>AmazonEC2FullAccess</code></li>
+          <li>✅ Region: ap-southeast-1 (Singapore) – khuyến nghị</li>
+        </ul>
+
+        <h2 id="kien-thuc">Kiến Thức Cần Có</h2>
+        <ul>
+          <li>Hiểu cơ bản về <strong>VPC, Subnet, Route Table</strong></li>
+          <li>Biết cách tạo <strong>EC2 instance</strong> và kết nối SSH</li>
+          <li>Hiểu cơ bản về <strong>Amazon S3</strong> (bucket, object, policies)</li>
+          <li>Quen với <strong>AWS CLI</strong> hoặc AWS Management Console</li>
+        </ul>
+
+        <h2 id="cong-cu">Công Cụ Cần Chuẩn Bị</h2>
+        <ul>
+          <li>✅ <strong>AWS CLI v2</strong> đã cài đặt và cấu hình</li>
+          <li>✅ <strong>SSH client</strong> (Terminal trên macOS/Linux hoặc PuTTY trên Windows)</li>
+          <li>✅ <strong>EC2 Key Pair</strong> tại region ap-southeast-1</li>
+          <li>✅ Trình duyệt web (để sử dụng AWS Console)</li>
+        </ul>
+
+        <h2 id="cai-aws-cli">Cài Đặt AWS CLI</h2>
+        <pre><code class="language-bash"># Kiểm tra version CLI hiện tại
+aws --version
+
+# Cấu hình credentials
+aws configure
+# AWS Access Key ID: [your-key]
+# AWS Secret Access Key: [your-secret]
+# Default region name: ap-southeast-1
+# Default output format: json
+
+# Kiểm tra kết nối
+aws sts get-caller-identity</code></pre>
+
+        <div class="notice success">
+          <p>✅ Nếu lệnh <code>aws sts get-caller-identity</code> trả về thông tin account của bạn, bạn đã sẵn sàng bắt đầu lab!</p>
+        </div>
+
+      </main>
+      <aside class="right-toc">
+        <div class="toc-sticky">
+          <div class="toc-title">Mục lục trang</div>
+          <ul class="toc-list" id="toc-list"></ul>
+        </div>
+      </aside>
+    </div>
+    <div class="bottom-nav" id="bottom-nav"></div>
+  </div>
+</div>
+<div id="lightbox-overlay"><button id="lightbox-close">✕</button><img src="" alt=""></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="../../js/nav-data.js"></script>
+<script src="../../js/i18n.js"></script>
+<script src="../../js/main.js"></script>
+<script src="../../js/toc.js"></script>
+<script src="../../js/search.js"></script>
+</body>
+</html>

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lab Step 4 – Kiểm Tra & Xác Nhận | AWS Internship</title>
+  <meta name="description" content="Bước 4: Kiểm tra và xác nhận VPC Endpoint hoạt động đúng.">
+  <link rel="stylesheet" href="../../css/main.css">
+  <link rel="stylesheet" href="../../css/sidebar.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+</head>
+<body data-root="../../" data-page="workshop-step4">
+<div id="reading-progress"></div>
+<div class="page-wrapper">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <a href="../../index.html" class="sidebar-logo">
+        <img src="../../images/logo.png" alt="Logo" onerror="this.style.display='none'">
+        <div class="sidebar-logo-text">
+          <div class="sidebar-logo-title" data-i18n="site.title">Báo Cáo Thực Tập</div>
+          <div class="sidebar-logo-subtitle" data-i18n="site.subtitle">Đặng Quang Phong · AWS Intern</div>
+        </div>
+      </a>
+      <div class="sidebar-search">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="sidebar-search" placeholder="Tìm kiếm...">
+        <div class="search-results" id="search-results"></div>
+      </div>
+    </div>
+    <nav class="sidebar-nav"><div id="sidebar-nav"></div></nav>
+    <div class="sidebar-footer">
+      <a href="https://cloudjourney.awsstudygroup.com" target="_blank">🌐 AWS Study Group Blog</a>
+    </div>
+  </aside>
+  <div class="sidebar-overlay" id="sidebar-overlay"></div>
+  <div class="main-area" id="main-area">
+    <header class="topbar">
+      <button class="hamburger-btn" id="hamburger-btn">☰</button>
+      <nav class="breadcrumb" id="breadcrumb"></nav>
+      <div class="topbar-right"><div class="lang-toggle">
+        <button class="lang-btn active" data-lang="vi">VI</button>
+        <button class="lang-btn" data-lang="en">EN</button>
+      </div></div>
+    </header>
+    <div class="content-toc-wrapper">
+      <main class="content-area">
+        <div class="page-badge">4️⃣ Lab Step 4</div>
+        <h1>Bước 4 – Kiểm Tra & Xác Nhận</h1>
+
+        <p>Bước cuối cùng: kết nối vào EC2 trong private subnet và kiểm tra xem traffic có đi qua VPC Endpoint hay không.</p>
+
+        <h2 id="ket-noi-ec2">Kết Nối Vào EC2</h2>
+        <p>Vì EC2 ở trong private subnet (không có public IP), chúng ta dùng <strong>AWS Systems Manager Session Manager</strong>.</p>
+
+        <pre><code class="language-bash"># Đảm bảo instance profile có SSM permissions
+aws iam attach-role-policy \
+  --role-name workshop-ec2-s3-role \
+  --policy-arn arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore
+
+# Kết nối qua SSM (không cần SSH key, không cần public IP)
+aws ssm start-session --target $INSTANCE_ID</code></pre>
+
+        <h2 id="kiem-tra-s3">Kiểm Tra Truy Cập S3</h2>
+        <p>Trong session SSM trên EC2:</p>
+
+        <pre><code class="language-bash"># Trên EC2 trong private subnet
+# Kiểm tra có thể list bucket
+aws s3 ls s3://YOUR_BUCKET_NAME --region ap-southeast-1
+
+# Download file test
+aws s3 cp s3://YOUR_BUCKET_NAME/test.txt . --region ap-southeast-1
+cat test.txt
+# Output: Hello from VPC Endpoint!
+
+# Upload một file mới
+echo "Upload via VPC Endpoint $(date)" > from-ec2.txt
+aws s3 cp from-ec2.txt s3://YOUR_BUCKET_NAME/ --region ap-southeast-1</code></pre>
+
+        <h2 id="xac-nhan-khong-internet">Xác Nhận Không Đi Qua Internet</h2>
+        <pre><code class="language-bash"># Test: Thử kết nối internet (phải FAIL vì private subnet không có NAT)
+curl -m 5 https://checkip.amazonaws.com
+# Expected: curl: (28) Connection timed out ← ĐÚNG! Không có internet
+
+# Nhưng S3 vẫn hoạt động qua endpoint ← XÁC NHẬN THÀNH CÔNG
+aws s3 ls s3://YOUR_BUCKET_NAME --region ap-southeast-1
+# Kết quả: Hiển thị danh sách objects ← THÀNH CÔNG!</code></pre>
+
+        <h2 id="cloudwatch-logs">Kiểm Tra Trong CloudTrail</h2>
+        <pre><code class="language-bash"># Xem CloudTrail logs để xác nhận source là VPC Endpoint
+aws cloudtrail lookup-events \
+  --lookup-attributes AttributeKey=EventName,AttributeValue=ListObjects \
+  --max-results 5 \
+  --query 'Events[*].{Time:EventTime,Source:SourceIPAddress,User:Username}'</code></pre>
+
+        <div class="notice success">
+          <p>✅ <strong>Chúc mừng!</strong> Bạn đã hoàn thành workshop! EC2 trong private subnet truy cập được S3 qua VPC Gateway Endpoint mà <strong>không cần NAT Gateway hay internet connection</strong>. Đây là cách thiết kế bảo mật tối ưu cho workload production.</p>
+        </div>
+
+        <h2 id="tong-ket">Tổng Kết Kiến Trúc</h2>
+        <table>
+          <thead>
+            <tr><th>Thành phần</th><th>Mô tả</th><th>Trạng thái</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>VPC</td><td>10.0.0.0/16</td><td>✅</td></tr>
+            <tr><td>Private Subnet</td><td>10.0.2.0/24</td><td>✅</td></tr>
+            <tr><td>EC2 Instance</td><td>t3.micro, no public IP</td><td>✅</td></tr>
+            <tr><td>S3 Bucket</td><td>Block public access</td><td>✅</td></tr>
+            <tr><td>VPC Gateway Endpoint</td><td>Route qua private network</td><td>✅</td></tr>
+            <tr><td>Endpoint Policy</td><td>Giới hạn bucket access</td><td>✅</td></tr>
+            <tr><td>Bucket Policy</td><td>Chỉ cho phép từ VPC</td><td>✅</td></tr>
+          </tbody>
+        </table>
+
+        <p>Tiếp theo: <a href="cleanup.html">Dọn dẹp tài nguyên →</a></p>
+
+      </main>
+      <aside class="right-toc">
+        <div class="toc-sticky">
+          <div class="toc-title">Mục lục trang</div>
+          <ul class="toc-list" id="toc-list"></ul>
+        </div>
+      </aside>
+    </div>
+    <div class="bottom-nav" id="bottom-nav"></div>
+  </div>
+</div>
+<div id="lightbox-overlay"><button id="lightbox-close">✕</button><img src="" alt=""></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="../../js/nav-data.js"></script>
+<script src="../../js/i18n.js"></script>
+<script src="../../js/main.js"></script>
+<script src="../../js/toc.js"></script>
+<script src="../../js/search.js"></script>
+</body>
+</html>

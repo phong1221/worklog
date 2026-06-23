@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Proposal – Đặng Quang Phong | AWS Internship</title>
+  <meta name="description" content="Đề xuất dự án Secure Hybrid Access to S3 using VPC Endpoints tại AWS Vietnam.">
+  <link rel="stylesheet" href="../../css/main.css">
+  <link rel="stylesheet" href="../../css/sidebar.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+</head>
+<body data-root="../../" data-page="proposal">
+<div id="reading-progress"></div>
+<div class="page-wrapper">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <a href="../../index.html" class="sidebar-logo">
+        <img src="../../images/logo.png" alt="Logo" onerror="this.style.display='none'">
+        <div class="sidebar-logo-text">
+          <div class="sidebar-logo-title" data-i18n="site.title">Báo Cáo Thực Tập</div>
+          <div class="sidebar-logo-subtitle" data-i18n="site.subtitle">Đặng Quang Phong · AWS Intern</div>
+        </div>
+      </a>
+      <div class="sidebar-search">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="sidebar-search" placeholder="Tìm kiếm...">
+        <div class="search-results" id="search-results"></div>
+      </div>
+    </div>
+    <nav class="sidebar-nav"><div id="sidebar-nav"></div></nav>
+    <div class="sidebar-footer">
+      <a href="https://cloudjourney.awsstudygroup.com" target="_blank">🌐 AWS Study Group Blog</a>
+    </div>
+  </aside>
+  <div class="sidebar-overlay" id="sidebar-overlay"></div>
+  <div class="main-area" id="main-area">
+    <header class="topbar">
+      <button class="hamburger-btn" id="hamburger-btn">☰</button>
+      <nav class="breadcrumb" id="breadcrumb"></nav>
+      <div class="topbar-right">
+        <div class="lang-toggle">
+          <button class="lang-btn active" data-lang="vi">VI</button>
+          <button class="lang-btn" data-lang="en">EN</button>
+        </div>
+      </div>
+    </header>
+    <div class="content-toc-wrapper">
+      <main class="content-area">
+
+        <div class="page-badge">📋 Chương 2</div>
+        <h1>Proposal – Đề Xuất Dự Án</h1>
+        <h2 id="project-title" style="color:#323235;font-size:1.3rem;margin-top:0.5rem">Secure Hybrid Access to Amazon S3 using VPC Endpoints</h2>
+
+        <h2 id="executive-summary">1. Executive Summary</h2>
+        <p>Dự án đề xuất giải pháp cho phép truy cập Amazon S3 một cách <strong>bảo mật</strong> từ cả môi trường trong VPC và môi trường on-premises mà không cần đi qua Internet công cộng. Giải pháp sử dụng <strong>VPC Gateway Endpoint</strong> và <strong>VPC Interface Endpoint (AWS PrivateLink)</strong> để tạo kết nối riêng tư, an toàn và tiết kiệm chi phí.</p>
+        <div class="notice info">
+          <p>ℹ️ <strong>Mục tiêu:</strong> Giảm thiểu rủi ro bảo mật khi truy cập S3, loại bỏ chi phí NAT Gateway, đồng thời cải thiện hiệu suất truy cập dữ liệu.</p>
+        </div>
+
+        <h2 id="problem-statement">2. Problem Statement</h2>
+        <p>Trong môi trường enterprise, các ứng dụng thường cần truy cập Amazon S3 để lưu trữ và đọc dữ liệu. Tuy nhiên, truy cập S3 qua Internet công cộng tạo ra nhiều vấn đề:</p>
+        <ul>
+          <li>🔴 <strong>Rủi ro bảo mật:</strong> Data có thể bị lộ khi đi qua Internet</li>
+          <li>🔴 <strong>Chi phí cao:</strong> NAT Gateway tính phí data processing ($0.045/GB)</li>
+          <li>🔴 <strong>Latency:</strong> Traffic qua Internet có độ trễ cao hơn</li>
+          <li>🔴 <strong>Compliance:</strong> Nhiều quy định yêu cầu dữ liệu không đi qua public Internet</li>
+        </ul>
+        <p><strong>Giải pháp:</strong> Sử dụng VPC Endpoints để tạo kết nối trực tiếp, riêng tư từ VPC đến S3 trong mạng AWS backbone.</p>
+
+        <h2 id="solution-architecture">3. Solution Architecture</h2>
+        <figure class="architecture-diagram">
+          <img src="../../images/architecture.png" alt="System Architecture Diagram" class="lightbox-trigger">
+          <figcaption>Hình 1: Kiến trúc tổng quan – Hybrid Access to S3 via VPC Endpoints</figcaption>
+        </figure>
+        <p>Kiến trúc gồm hai luồng chính:</p>
+        <ul>
+          <li><strong>Luồng 1 (In-VPC):</strong> EC2 → Gateway Endpoint → S3 (không qua Internet, không tốn NAT cost)</li>
+          <li><strong>Luồng 2 (On-premises):</strong> On-prem server → VPN/Direct Connect → VPC → Interface Endpoint → S3</li>
+        </ul>
+
+        <h2 id="aws-services">4. AWS Services Used</h2>
+        <div class="table-wrapper">
+          <table>
+            <thead><tr><th>Dịch Vụ</th><th>Vai Trò</th><th>Chi Phí Tham Khảo</th></tr></thead>
+            <tbody>
+              <tr><td>Amazon VPC</td><td>Mạng riêng ảo chứa toàn bộ hệ thống</td><td>Miễn phí (chỉ tính resources bên trong)</td></tr>
+              <tr><td>VPC Gateway Endpoint</td><td>Kết nối in-VPC tới S3/DynamoDB</td><td>Miễn phí</td></tr>
+              <tr><td>VPC Interface Endpoint</td><td>Kết nối hybrid (on-prem) tới S3</td><td>$0.01/giờ + $0.01/GB</td></tr>
+              <tr><td>Amazon S3</td><td>Lưu trữ object (data, backup, logs)</td><td>$0.023/GB (Standard)</td></tr>
+              <tr><td>AWS Site-to-Site VPN</td><td>Kết nối on-premises đến VPC</td><td>$0.05/giờ + $0.05/GB</td></tr>
+              <tr><td>Amazon EC2</td><td>Máy chủ ứng dụng trong VPC</td><td>Tùy instance type</td></tr>
+              <tr><td>AWS IAM</td><td>Quản lý quyền truy cập</td><td>Miễn phí</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2 id="technical-implementation">5. Technical Implementation</h2>
+        <h3>Phase 1: VPC Setup</h3>
+        <pre><code class="language-yaml">Resources:
+  MyVPC:
+    Type: AWS::EC2::VPC
+    Properties:
+      CidrBlock: 10.0.0.0/16
+      EnableDnsHostnames: true
+      EnableDnsSupport: true
+      Tags:
+        - Key: Name
+          Value: InternshipVPC
+
+  PrivateSubnet:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref MyVPC
+      CidrBlock: 10.0.1.0/24
+      AvailabilityZone: !Select [0, !GetAZs '']</code></pre>
+
+        <h3>Phase 2: Gateway Endpoint for In-VPC Access</h3>
+        <pre><code class="language-yaml">  S3GatewayEndpoint:
+    Type: AWS::EC2::VPCEndpoint
+    Properties:
+      VpcId: !Ref MyVPC
+      ServiceName: !Sub 'com.amazonaws.${AWS::Region}.s3'
+      VpcEndpointType: Gateway
+      RouteTableIds:
+        - !Ref PrivateRouteTable
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: '*'
+            Action: 's3:*'
+            Resource:
+              - 'arn:aws:s3:::my-secure-bucket'
+              - 'arn:aws:s3:::my-secure-bucket/*'</code></pre>
+
+        <h2 id="timeline">6. Timeline &amp; Milestones</h2>
+        <div class="timeline">
+          <div class="timeline-item">
+            <div class="timeline-dot"></div>
+            <div class="timeline-date">Tuần 7 – 22/09/2025</div>
+            <div class="timeline-title">Research &amp; Design</div>
+            <div class="timeline-desc">Nghiên cứu, thiết kế kiến trúc, viết proposal</div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-dot"></div>
+            <div class="timeline-date">Tuần 8 – 29/09/2025</div>
+            <div class="timeline-title">Implementation &amp; Workshop</div>
+            <div class="timeline-desc">Triển khai và trình bày workshop</div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-dot"></div>
+            <div class="timeline-date">Tuần 11 – 20/10/2025</div>
+            <div class="timeline-title">Documentation &amp; Review</div>
+            <div class="timeline-desc">Viết tài liệu và code review với mentor</div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-dot"></div>
+            <div class="timeline-date">Tuần 12 – 27/10/2025</div>
+            <div class="timeline-title">Final Presentation</div>
+            <div class="timeline-desc">Demo và trình bày kết quả cuối kỳ</div>
+          </div>
+        </div>
+
+        <h2 id="budget">7. Budget Estimation</h2>
+        <div class="table-wrapper">
+          <table>
+            <thead><tr><th>Hạng Mục</th><th>Đơn Giá</th><th>Sử Dụng</th><th>Chi Phí/Tháng</th></tr></thead>
+            <tbody>
+              <tr><td>Interface Endpoint</td><td>$0.01/giờ</td><td>1 endpoint × 720h</td><td>$7.20</td></tr>
+              <tr><td>Interface Endpoint Data</td><td>$0.01/GB</td><td>100 GB</td><td>$1.00</td></tr>
+              <tr><td>S3 Storage</td><td>$0.023/GB</td><td>50 GB</td><td>$1.15</td></tr>
+              <tr><td>EC2 (t3.micro)</td><td>$0.0104/giờ</td><td>720h</td><td>$7.49</td></tr>
+              <tr><td>Site-to-Site VPN</td><td>$0.05/giờ</td><td>720h</td><td>$36.00</td></tr>
+              <tr><td colspan="3"><strong>Tổng ước tính</strong></td><td><strong>~$52.84/tháng</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="notice warning">
+          <p>⚠️ So sánh: Nếu dùng NAT Gateway (tiêu chuẩn), chi phí data processing cho 100GB = $4.50. Gateway Endpoint = <strong>$0</strong>. Tiết kiệm đáng kể khi data transfer lớn.</p>
+        </div>
+
+        <h2 id="risk-assessment">8. Risk Assessment</h2>
+        <div class="table-wrapper">
+          <table>
+            <thead><tr><th>Rủi Ro</th><th>Xác Suất</th><th>Mức Độ</th><th>Giải Pháp</th></tr></thead>
+            <tbody>
+              <tr><td>Endpoint Policy quá restrictive</td><td>Trung bình</td><td>Cao</td><td>Test kỹ policy trước khi production</td></tr>
+              <tr><td>DNS resolution không hoạt động</td><td>Thấp</td><td>Cao</td><td>Đảm bảo enableDnsSupport=true trong VPC</td></tr>
+              <tr><td>Chi phí vượt budget</td><td>Thấp</td><td>Trung bình</td><td>Setup AWS Budgets alert</td></tr>
+              <tr><td>VPN connection down</td><td>Thấp</td><td>Cao</td><td>Dùng redundant VPN tunnels</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2 id="expected-outcomes">9. Expected Outcomes</h2>
+        <ul>
+          <li>✅ Truy cập S3 an toàn, không qua Internet công cộng</li>
+          <li>✅ Giảm chi phí data transfer tối thiểu 60% so với NAT Gateway</li>
+          <li>✅ Tuân thủ các quy định bảo mật dữ liệu</li>
+          <li>✅ Workshop được tổ chức thành công, chia sẻ kiến thức cho cộng đồng</li>
+          <li>✅ Tài liệu kỹ thuật hoàn chỉnh trên GitHub</li>
+        </ul>
+
+      </main>
+      <aside class="right-toc">
+        <div class="toc-sticky">
+          <div class="toc-title">Mục lục trang</div>
+          <ul class="toc-list" id="toc-list"></ul>
+        </div>
+      </aside>
+    </div>
+    <div class="bottom-nav" id="bottom-nav"></div>
+  </div>
+</div>
+<div id="lightbox-overlay"><button id="lightbox-close">✕</button><img src="" alt=""></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="../../js/nav-data.js"></script>
+<script src="../../js/i18n.js"></script>
+<script src="../../js/main.js"></script>
+<script src="../../js/toc.js"></script>
+<script src="../../js/search.js"></script>
+</body>
+</html>
